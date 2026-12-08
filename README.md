@@ -147,7 +147,7 @@ Applies a predefined set of keymaps in one command. Every profile touches only `
 |---------|----------|--------|
 | `codex` | `/review` + Enter (one-key code review) | `y` (approve) |
 | `claude` | `/compact` + Enter | `Shift+Tab` (allow all edits) |
-| `cursor` | `Cmd+Shift+Backspace` on macOS, `Ctrl+Shift+Backspace` elsewhere (reject all changes) | `Cmd+Enter` on macOS, `Ctrl+Enter` elsewhere (accept all changes) |
+| `cursor` | `Cmd+Shift+Backspace` on macOS, `Ctrl+Shift+Backspace` elsewhere (stop generation, or reject all changes when there are suggested changes) | `Cmd+Enter` on macOS, `Ctrl+Enter` elsewhere (accept all changes) |
 
 ```bash
 vibekeys profile codex    # set up the keyboard for Codex
@@ -155,7 +155,7 @@ vibekeys profile cursor   # set up the keyboard for Cursor
 vibekeys profile claude   # switch back to Claude Code
 ```
 
-The `cursor` profile picks `Cmd` or `Ctrl` from the OS the CLI runs on. In Cursor, `Cmd/Ctrl+Enter` accepts all changes only while there are suggested changes; with none pending, it runs a codebase search in chat.
+The `cursor` profile picks `Cmd` or `Ctrl` from the OS the CLI runs on. In Cursor, `Cmd/Ctrl+Enter` accepts all changes only while there are suggested changes; with none pending, it runs a codebase search in chat. `Cmd/Ctrl+Shift+Backspace` cancels a running generation, and rejects all changes once they are suggested. In Cursor, plain `Escape` only unfocuses the input, so `CUSTOM` is the stop key there.
 
 On success, a confirmation is printed to the terminal and shown on the keyboard display (`✨ You're with Codex now` / `✨ You're with Claude Code now`). It only appears once the profile is confirmed applied; a failed send prints an error instead.
 

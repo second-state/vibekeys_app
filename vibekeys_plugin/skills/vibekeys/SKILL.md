@@ -145,7 +145,7 @@ Available profiles:
 |---------|----------|
 | `claude` | Restores the Claude defaults for the keys `codex` changes: `CUSTOM`→`/compact`+Enter, `YOLO`→Shift+Tab (allow all edits) |
 | `codex` | `CUSTOM` → types `/review` + Enter (one-key code review); `YOLO` → types `y` (approve) |
-| `cursor` | `YOLO` → Cmd+Enter on macOS / Ctrl+Enter elsewhere (accept all changes); `CUSTOM` → Cmd/Ctrl+Shift+Backspace (reject all changes) |
+| `cursor` | `YOLO` → Cmd+Enter on macOS / Ctrl+Enter elsewhere (accept all changes); `CUSTOM` → Cmd/Ctrl+Shift+Backspace (stop generation, or reject all changes) |
 
 ```bash
 # Set up the keyboard for use with Codex

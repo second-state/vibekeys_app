@@ -141,7 +141,7 @@ vibekeys profile <NAME>
 |---------|----------|--------|
 | `codex` | `/review` + 回车（一键代码审查） | `y`（批准） |
 | `claude` | `/compact` + 回车 | `Shift+Tab`（允许全部编辑） |
-| `cursor` | macOS 上 `Cmd+Shift+Backspace`，其他系统 `Ctrl+Shift+Backspace`（拒绝全部修改） | macOS 上 `Cmd+Enter`，其他系统 `Ctrl+Enter`（接受全部修改） |
+| `cursor` | macOS 上 `Cmd+Shift+Backspace`，其他系统 `Ctrl+Shift+Backspace`（停止生成；有待处理修改时拒绝全部修改） | macOS 上 `Cmd+Enter`，其他系统 `Ctrl+Enter`（接受全部修改） |
 
 ```bash
 vibekeys profile codex    # 把键盘配成 Codex 用法

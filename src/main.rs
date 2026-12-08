@@ -1588,8 +1588,9 @@ fn profile_keymaps(name: &str) -> Option<Vec<(String, String)>> {
             ("YOLO".to_string(), "\"y\"".to_string()),
         ]),
         // Cursor: YOLO accepts all suggested changes (Cmd+Enter on macOS,
-        // Ctrl+Enter elsewhere) and CUSTOM rejects them all
-        // (Cmd/Ctrl+Shift+Backspace), per Cursor's keyboard shortcuts.
+        // Ctrl+Enter elsewhere). CUSTOM is Cmd/Ctrl+Shift+Backspace, which stops a
+        // running generation and rejects all suggested changes; plain Escape only
+        // unfocuses the input in Cursor. Per Cursor's keyboard shortcuts.
         "cursor" => {
             let modifier = if cfg!(target_os = "macos") { "Cmd" } else { "Ctrl" };
             Some(vec![
