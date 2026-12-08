@@ -141,13 +141,13 @@ Configures one key at a time. The device merges it into the existing keymap.
 vibekeys profile <NAME>
 ```
 
-Applies a predefined set of keymaps in one command. Every profile touches only `CUSTOM` and `YOLO`, so switching between them is a clean round-trip and other keys are left untouched.
+Applies a predefined set of keymaps in one command. Every profile sets the same three keys, `CUSTOM`, `YOLO` and `ACCEPT`, so switching between them is a clean round-trip and other keys are left untouched.
 
-| Profile | `CUSTOM` | `YOLO` |
-|---------|----------|--------|
-| `codex` | `/review` + Enter (one-key code review) | `y` (approve) |
-| `claude` | `/compact` + Enter | `Shift+Tab` (allow all edits) |
-| `cursor` | `Cmd+Shift+Backspace` on macOS, `Ctrl+Shift+Backspace` elsewhere (stop generation, or reject all changes when there are suggested changes) | `Cmd+Enter` on macOS, `Ctrl+Enter` elsewhere (accept all changes) |
+| Profile | `CUSTOM` | `YOLO` | `ACCEPT` |
+|---------|----------|--------|----------|
+| `codex` | `/review` + Enter (one-key code review) | `y` (approve) | Enter |
+| `claude` | `/compact` + Enter | `Shift+Tab` (allow all edits) | Enter |
+| `cursor` | `Cmd+Shift+Backspace` on macOS, `Ctrl+Shift+Backspace` elsewhere (stop generation, or reject all changes) | `Shift+Tab` (rotate Agent modes) | `Cmd+Enter` on macOS, `Ctrl+Enter` elsewhere (accept all changes, or force-send) |
 
 ```bash
 vibekeys profile codex    # set up the keyboard for Codex
@@ -155,11 +155,11 @@ vibekeys profile cursor   # set up the keyboard for Cursor
 vibekeys profile claude   # switch back to Claude Code
 ```
 
-The `cursor` profile picks `Cmd` or `Ctrl` from the OS the CLI runs on. In Cursor, `Cmd/Ctrl+Enter` accepts all changes only while there are suggested changes; with none pending, it runs a codebase search in chat. `Cmd/Ctrl+Shift+Backspace` cancels a running generation, and rejects all changes once they are suggested. In Cursor, plain `Escape` only unfocuses the input, so `CUSTOM` is the stop key there.
+The `cursor` profile picks `Cmd` or `Ctrl` from the OS the CLI runs on. In Cursor, `ACCEPT` (`Cmd/Ctrl+Enter`) accepts all changes while there are suggested changes, and force-sends the message while you type; plain Enter only queues it. `Cmd/Ctrl+Shift+Backspace` cancels a running generation, and rejects all changes once they are suggested. In Cursor, plain `Escape` only unfocuses the input, so `CUSTOM` is the stop key there.
 
-On success, a confirmation is printed to the terminal and shown on the keyboard display (`✨ You're with Codex now` / `✨ You're with Claude Code now`). It only appears once the profile is confirmed applied; a failed send prints an error instead.
+On success, a confirmation is printed to the terminal and shown on the keyboard display (`✨ You're with Codex now` / `✨ You're with Cursor now` / `✨ You're with Claude Code now`). It only appears once the profile is confirmed applied; a failed send prints an error instead.
 
-> Note: `claude` resets `CUSTOM` and `YOLO` to their **factory Claude defaults**. It doesn't restore custom bindings you may have set on those keys, so the clean `codex` ↔ `claude` round-trip holds against the defaults, not arbitrary prior state.
+> Note: `claude` resets `CUSTOM`, `YOLO` and `ACCEPT` to their **factory Claude defaults**. It doesn't restore custom bindings you may have set on those keys, so the clean round-trip between profiles holds against the defaults, not arbitrary prior state.
 
 ## Keymap Reference
 

@@ -143,9 +143,9 @@ Available profiles:
 
 | Profile | Bindings |
 |---------|----------|
-| `claude` | Restores the Claude defaults for the keys `codex` changes: `CUSTOM`→`/compact`+Enter, `YOLO`→Shift+Tab (allow all edits) |
-| `codex` | `CUSTOM` → types `/review` + Enter (one-key code review); `YOLO` → types `y` (approve) |
-| `cursor` | `YOLO` → Cmd+Enter on macOS / Ctrl+Enter elsewhere (accept all changes); `CUSTOM` → Cmd/Ctrl+Shift+Backspace (stop generation, or reject all changes) |
+| `claude` | Restores the Claude defaults: `CUSTOM`→`/compact`+Enter, `YOLO`→Shift+Tab (allow all edits), `ACCEPT`→Enter |
+| `codex` | `CUSTOM` → types `/review` + Enter (one-key code review); `YOLO` → types `y` (approve); `ACCEPT` → Enter |
+| `cursor` | `ACCEPT` → Cmd+Enter on macOS / Ctrl+Enter elsewhere (accept all changes, or force-send); `CUSTOM` → Cmd/Ctrl+Shift+Backspace (stop generation, or reject all changes); `YOLO` → Shift+Tab (rotate Agent modes) |
 
 ```bash
 # Set up the keyboard for use with Codex
@@ -157,11 +157,12 @@ vibekeys profile claude
 
 On success, a confirmation is printed to the terminal and pushed to the keyboard display (e.g. `✨ You're with Codex now` / `✨ You're with Claude Code now`). The message only appears after every binding is confirmed applied; if a binding fails to send, an error is shown instead.
 
-A profile only touches the keys it defines; the device merges them into the existing keymap. Every profile touches the same two keys (`CUSTOM` and `YOLO`), so switching back and forth is a clean round-trip and no other keys are affected. The `codex` profile is equivalent to:
+A profile only touches the keys it defines; the device merges them into the existing keymap. Every profile sets the same three keys (`CUSTOM`, `YOLO` and `ACCEPT`), so switching back and forth is a clean round-trip and no other keys are affected. The `codex` profile is equivalent to:
 
 ```bash
 vibekeys keymap CUSTOM '"/review\n"'   # /review one-key code review
 vibekeys keymap YOLO   '"y"'           # approve
+vibekeys keymap ACCEPT Enter
 ```
 
 ### ASR Configuration
