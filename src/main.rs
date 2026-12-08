@@ -53,7 +53,7 @@ enum Command {
     Send { message: String },
     /// Configure key mapping
     Keymap { key: String, binding: String },
-    /// Apply a predefined keymap profile (e.g. `codex`)
+    /// Apply a predefined keymap profile: `claude`, `codex` or `cursor`
     Profile { name: String },
     /// Read Claude Code hook JSON from stdin and forward to device
     Claude,
@@ -1467,7 +1467,7 @@ async fn forward_command(port: u16, cmd: &Command) {
                 Some(k) => k,
                 None => {
                     eprintln!(
-                        "Unknown profile: '{}'. Available profiles: claude, codex",
+                        "Unknown profile: '{}'. Available profiles: claude, codex, cursor",
                         name
                     );
                     return;
@@ -1587,6 +1587,16 @@ fn profile_keymaps(name: &str) -> Option<Vec<(String, String)>> {
             ("CUSTOM".to_string(), "\"/review\\n\"".to_string()),
             ("YOLO".to_string(), "\"y\"".to_string()),
         ]),
+        // Cursor: YOLO accepts all suggested changes (Cmd+Enter on macOS,
+        // Ctrl+Enter elsewhere) and CUSTOM rejects them all
+        // (Cmd/Ctrl+Shift+Backspace), per Cursor's keyboard shortcuts.
+        "cursor" => {
+            let modifier = if cfg!(target_os = "macos") { "Cmd" } else { "Ctrl" };
+            Some(vec![
+                ("CUSTOM".to_string(), format!("{}+Shift+Backspace", modifier)),
+                ("YOLO".to_string(), format!("{}+Enter", modifier)),
+            ])
+        }
         _ => None,
     }
 }
@@ -1596,6 +1606,7 @@ fn profile_message(name: &str) -> String {
     match name.to_lowercase().as_str() {
         "codex" => "✨ You're with Codex now".to_string(),
         "claude" => "✨ You're with Claude Code now".to_string(),
+        "cursor" => "✨ You're with Cursor now".to_string(),
         other => format!("✨ Applied '{}' profile", other),
     }
 }
@@ -2321,7 +2332,7 @@ async fn main() {
             Command::Profile { name } => {
                 if profile_keymaps(&name).is_none() {
                     log::error!(
-                        "Unknown profile: '{}'. Available profiles: claude, codex",
+                        "Unknown profile: '{}'. Available profiles: claude, codex, cursor",
                         name
                     );
                     std::process::exit(1);
@@ -2373,6 +2384,23 @@ mod tests {
             config,
             r#"{"CUSTOM":{"raw":"\"/review\\n\"","type":"text","value":"/review\n"},"SWITCH":{"raw":"\"y\"","type":"text","value":"y"}}"#
         );
+    }
+
+    #[test]
+    fn cursor_profile_touches_custom_and_yolo() {
+        let keymaps = profile_keymaps("cursor").expect("cursor profile exists");
+        let by_key: std::collections::HashMap<&str, &str> = keymaps
+            .iter()
+            .map(|(k, b)| (k.as_str(), b.as_str()))
+            .collect();
+        let modifier = if cfg!(target_os = "macos") { "Cmd" } else { "Ctrl" };
+        assert_eq!(by_key.len(), 2);
+        assert_eq!(by_key["YOLO"], format!("{}+Enter", modifier));
+        assert_eq!(by_key["CUSTOM"], format!("{}+Shift+Backspace", modifier));
+        // Both bindings parse as modifier combos, not text macros.
+        let config = build_keymap_configs(&keymaps);
+        assert!(!config.contains("\"type\":\"text\""), "{}", config);
+        assert!(config.contains("SWITCH"));
     }
 
     #[test]

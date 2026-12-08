@@ -131,7 +131,7 @@ vibekeys keymap <KEY> <BINDING>
 
 Each call configures one key. The device merges it into the existing keymap.
 
-### Keymap profiles (switch between Claude Code & Codex)
+### Keymap profiles (switch between Claude Code, Codex & Cursor)
 
 Apply a predefined set of keymaps in one command:
 
@@ -145,6 +145,7 @@ Available profiles:
 |---------|----------|
 | `claude` | Restores the Claude defaults for the keys `codex` changes: `CUSTOM`→`/compact`+Enter, `YOLO`→Shift+Tab (allow all edits) |
 | `codex` | `CUSTOM` → types `/review` + Enter (one-key code review); `YOLO` → types `y` (approve) |
+| `cursor` | `YOLO` → Cmd+Enter on macOS / Ctrl+Enter elsewhere (accept all changes); `CUSTOM` → Cmd/Ctrl+Shift+Backspace (reject all changes) |
 
 ```bash
 # Set up the keyboard for use with Codex
@@ -156,7 +157,7 @@ vibekeys profile claude
 
 On success, a confirmation is printed to the terminal and pushed to the keyboard display (e.g. `✨ You're with Codex now` / `✨ You're with Claude Code now`). The message only appears after every binding is confirmed applied; if a binding fails to send, an error is shown instead.
 
-A profile only touches the keys it defines; the device merges them into the existing keymap. Both profiles touch the same two keys (`CUSTOM` and `YOLO`), so switching back and forth is a clean round-trip and no other keys are affected. The `codex` profile is equivalent to:
+A profile only touches the keys it defines; the device merges them into the existing keymap. Every profile touches the same two keys (`CUSTOM` and `YOLO`), so switching back and forth is a clean round-trip and no other keys are affected. The `codex` profile is equivalent to:
 
 ```bash
 vibekeys keymap CUSTOM '"/review\n"'   # /review one-key code review

@@ -135,23 +135,27 @@ vibekeys keymap <KEY> <BINDING>
 
 Configures one key at a time. The device merges it into the existing keymap.
 
-### Keymap profiles (switch between Claude Code & Codex)
+### Keymap profiles (switch between Claude Code, Codex & Cursor)
 
 ```bash
 vibekeys profile <NAME>
 ```
 
-Applies a predefined set of keymaps in one command. Both profiles touch only `CUSTOM` and `YOLO`, so switching between them is a clean round-trip and other keys are left untouched.
+Applies a predefined set of keymaps in one command. Every profile touches only `CUSTOM` and `YOLO`, so switching between them is a clean round-trip and other keys are left untouched.
 
 | Profile | `CUSTOM` | `YOLO` |
 |---------|----------|--------|
 | `codex` | `/review` + Enter (one-key code review) | `y` (approve) |
 | `claude` | `/compact` + Enter | `Shift+Tab` (allow all edits) |
+| `cursor` | `Cmd+Shift+Backspace` on macOS, `Ctrl+Shift+Backspace` elsewhere (reject all changes) | `Cmd+Enter` on macOS, `Ctrl+Enter` elsewhere (accept all changes) |
 
 ```bash
 vibekeys profile codex    # set up the keyboard for Codex
+vibekeys profile cursor   # set up the keyboard for Cursor
 vibekeys profile claude   # switch back to Claude Code
 ```
+
+The `cursor` profile picks `Cmd` or `Ctrl` from the OS the CLI runs on. In Cursor, `Cmd/Ctrl+Enter` accepts all changes only while there are suggested changes; with none pending, it runs a codebase search in chat.
 
 On success, a confirmation is printed to the terminal and shown on the keyboard display (`✨ You're with Codex now` / `✨ You're with Claude Code now`). It only appears once the profile is confirmed applied; a failed send prints an error instead.
 

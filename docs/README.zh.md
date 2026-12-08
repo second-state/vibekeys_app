@@ -129,21 +129,23 @@ vibekeys keymap <KEY> <BINDING>
 
 每次配置一个键，设备会合并到已有的按键映射中。
 
-### 按键映射 profile（在 Claude Code 与 Codex 之间切换）
+### 按键映射 profile（在 Claude Code、Codex 与 Cursor 之间切换）
 
 ```bash
 vibekeys profile <NAME>
 ```
 
-一条命令套用一组预设按键映射。两个 profile 都只修改 `CUSTOM` 和 `YOLO` 两个键，因此来回切换是干净的往返，不会影响其他键。
+一条命令套用一组预设按键映射。每个 profile 都只修改 `CUSTOM` 和 `YOLO` 两个键，因此来回切换是干净的往返，不会影响其他键。
 
 | Profile | `CUSTOM` | `YOLO` |
 |---------|----------|--------|
 | `codex` | `/review` + 回车（一键代码审查） | `y`（批准） |
 | `claude` | `/compact` + 回车 | `Shift+Tab`（允许全部编辑） |
+| `cursor` | macOS 上 `Cmd+Shift+Backspace`，其他系统 `Ctrl+Shift+Backspace`（拒绝全部修改） | macOS 上 `Cmd+Enter`，其他系统 `Ctrl+Enter`（接受全部修改） |
 
 ```bash
 vibekeys profile codex    # 把键盘配成 Codex 用法
+vibekeys profile cursor   # 把键盘配成 Cursor 用法
 vibekeys profile claude   # 切回 Claude Code
 ```
 
