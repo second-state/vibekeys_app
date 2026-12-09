@@ -53,7 +53,7 @@ enum Command {
     Send { message: String },
     /// Configure key mapping
     Keymap { key: String, binding: String },
-    /// Apply a predefined keymap profile (e.g. `codex`)
+    /// Apply a predefined keymap profile: `claude`, `codex` or `cursor`
     Profile { name: String },
     /// Read Claude Code hook JSON from stdin and forward to device
     Claude,
@@ -1467,7 +1467,7 @@ async fn forward_command(port: u16, cmd: &Command) {
                 Some(k) => k,
                 None => {
                     eprintln!(
-                        "Unknown profile: '{}'. Available profiles: claude, codex",
+                        "Unknown profile: '{}'. Available profiles: claude, codex, cursor",
                         name
                     );
                     return;
@@ -1575,18 +1575,35 @@ async fn forward_command(port: u16, cmd: &Command) {
 /// text macro, so `"/review\n"` types `/review` followed by Enter.
 fn profile_keymaps(name: &str) -> Option<Vec<(String, String)>> {
     match name.to_lowercase().as_str() {
-        // Claude Code. Restores the two keys that the codex profile overrides back to
-        // their Claude defaults, so you can switch back. Other keys are left untouched.
+        // Every profile sets the same three keys (CUSTOM, YOLO, ACCEPT), so switching
+        // between profiles is a clean round-trip. Other keys are left untouched.
+        //
+        // Claude Code: restores the factory defaults.
         "claude" => Some(vec![
             ("CUSTOM".to_string(), "\"/compact\\n\"".to_string()), // /compact + Enter
             ("YOLO".to_string(), "Shift+Tab".to_string()),         // allow all edits
+            ("ACCEPT".to_string(), "Enter".to_string()),
         ]),
-        // Codex: only overrides the two keys that differ from the Claude defaults.
-        // CUSTOM triggers `/review` (one-key code review), YOLO approves.
+        // Codex: CUSTOM triggers `/review` (one-key code review), YOLO approves.
         "codex" => Some(vec![
             ("CUSTOM".to_string(), "\"/review\\n\"".to_string()),
             ("YOLO".to_string(), "\"y\"".to_string()),
+            ("ACCEPT".to_string(), "Enter".to_string()),
         ]),
+        // Cursor, per its keyboard shortcuts (Cmd on macOS, Ctrl elsewhere):
+        // - ACCEPT: Cmd/Ctrl+Enter accepts all suggested changes (and force-sends
+        //   while typing; plain Enter only queues the message).
+        // - CUSTOM: Cmd/Ctrl+Shift+Backspace stops a running generation and rejects
+        //   all suggested changes; plain Escape only unfocuses the input.
+        // - YOLO: Shift+Tab rotates between Agent modes, like it does in Claude Code.
+        "cursor" => {
+            let modifier = if cfg!(target_os = "macos") { "Cmd" } else { "Ctrl" };
+            Some(vec![
+                ("CUSTOM".to_string(), format!("{}+Shift+Backspace", modifier)),
+                ("YOLO".to_string(), "Shift+Tab".to_string()),
+                ("ACCEPT".to_string(), format!("{}+Enter", modifier)),
+            ])
+        }
         _ => None,
     }
 }
@@ -1596,6 +1613,7 @@ fn profile_message(name: &str) -> String {
     match name.to_lowercase().as_str() {
         "codex" => "✨ You're with Codex now".to_string(),
         "claude" => "✨ You're with Claude Code now".to_string(),
+        "cursor" => "✨ You're with Cursor now".to_string(),
         other => format!("✨ Applied '{}' profile", other),
     }
 }
@@ -2321,7 +2339,7 @@ async fn main() {
             Command::Profile { name } => {
                 if profile_keymaps(&name).is_none() {
                     log::error!(
-                        "Unknown profile: '{}'. Available profiles: claude, codex",
+                        "Unknown profile: '{}'. Available profiles: claude, codex, cursor",
                         name
                     );
                     std::process::exit(1);
@@ -2371,8 +2389,39 @@ mod tests {
         let config = build_keymap_configs(&keymaps);
         assert_eq!(
             config,
-            r#"{"CUSTOM":{"raw":"\"/review\\n\"","type":"text","value":"/review\n"},"SWITCH":{"raw":"\"y\"","type":"text","value":"y"}}"#
+            r#"{"ACCEPT":{"key":"ENTER","modifiers":[],"raw":"Enter","type":"combo"},"CUSTOM":{"raw":"\"/review\\n\"","type":"text","value":"/review\n"},"SWITCH":{"raw":"\"y\"","type":"text","value":"y"}}"#
         );
+    }
+
+    #[test]
+    fn all_profiles_set_the_same_keys() {
+        let keys = |name: &str| -> std::collections::BTreeSet<String> {
+            profile_keymaps(name)
+                .expect("profile exists")
+                .into_iter()
+                .map(|(k, _)| k)
+                .collect()
+        };
+        assert_eq!(keys("claude"), keys("codex"));
+        assert_eq!(keys("claude"), keys("cursor"));
+    }
+
+    #[test]
+    fn cursor_profile_bindings() {
+        let keymaps = profile_keymaps("cursor").expect("cursor profile exists");
+        let by_key: std::collections::HashMap<&str, &str> = keymaps
+            .iter()
+            .map(|(k, b)| (k.as_str(), b.as_str()))
+            .collect();
+        let modifier = if cfg!(target_os = "macos") { "Cmd" } else { "Ctrl" };
+        assert_eq!(by_key.len(), 3);
+        assert_eq!(by_key["YOLO"], "Shift+Tab");
+        assert_eq!(by_key["ACCEPT"], format!("{}+Enter", modifier));
+        assert_eq!(by_key["CUSTOM"], format!("{}+Shift+Backspace", modifier));
+        // Both bindings parse as modifier combos, not text macros.
+        let config = build_keymap_configs(&keymaps);
+        assert!(!config.contains("\"type\":\"text\""), "{}", config);
+        assert!(config.contains("SWITCH") && config.contains("ACCEPT"));
     }
 
     #[test]
@@ -2383,12 +2432,12 @@ mod tests {
             .map(|(k, b)| (k.clone(), build_keymap_config(k, b)))
             .collect();
 
-        // The claude profile restores exactly the two keys the codex profile overrides.
+        // The claude profile restores exactly the keys the other profiles change.
         let keys: std::collections::HashSet<&str> =
             keymaps.iter().map(|(k, _)| k.as_str()).collect();
         assert_eq!(
             keys,
-            ["CUSTOM", "YOLO"]
+            ["CUSTOM", "YOLO", "ACCEPT"]
                 .into_iter()
                 .collect::<std::collections::HashSet<_>>()
         );
