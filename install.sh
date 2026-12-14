@@ -42,9 +42,10 @@ case "$OS" in
     ;;
   Darwin)
     case "$ARCH" in
+      x86_64 | amd64) ASSET="vibekeys-macos-x64" ;;
       arm64 | aarch64) ASSET="vibekeys-macos-arm64" ;;
       *)
-        echo "error: unsupported macOS arch: $ARCH (prebuilts: arm64 only)" >&2
+        echo "error: unsupported macOS arch: $ARCH (prebuilts: x86_64, arm64)" >&2
         exit 1
         ;;
     esac

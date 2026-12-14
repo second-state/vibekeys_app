@@ -1,7 +1,7 @@
 {
     "name": "vibekeys",
     "description": "VibeKeys BLE controller - sends messages/status to BLE keyboard",
-    "version": "0.3.4",
+    "version": "0.3.5-rc.1",
     "author": {
         "name": "csh"
     },

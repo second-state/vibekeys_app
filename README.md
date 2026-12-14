@@ -35,7 +35,7 @@ chmod +x vibekeys-linux-arm64
 sudo mv vibekeys-linux-arm64 /usr/local/bin/vibekeys
 ```
 
-**macOS (ARM64):**
+**macOS (Apple Silicon):** On Intel Macs, replace `macos-arm64` with `macos-x64` in all three commands.
 ```bash
 wget https://github.com/second-state/vibekeys_app/releases/latest/download/vibekeys-macos-arm64
 chmod +x vibekeys-macos-arm64
